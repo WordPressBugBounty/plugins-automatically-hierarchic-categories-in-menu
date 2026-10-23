@@ -2,7 +2,7 @@
 Contributors: atakanau
 Author link: https://en.programs.com.tr
 Tags: category menu, menu, navigation, woocommerce category, woocommerce menu
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 2.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0-standalone.html

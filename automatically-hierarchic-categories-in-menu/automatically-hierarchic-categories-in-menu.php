@@ -94,7 +94,7 @@ function atakanau_ahcim_update_message($data, $response) {
 	if (isset($response->upgrade_notice) && !empty($response->upgrade_notice)) {
 		$msg = str_replace(array('<li>Warning', '<li>Info', '<p>', '</p>'), array('<li>🛑 ⚠️ Warning', '<li>ℹ️ Info', '<div>', '</div>'), $response->upgrade_notice);
 		echo '<style type="text/css">
-			#automatically-hierarchic-categories-in-menu-update .update-message > p{ display:none;}
+			#automatically-hierarchic-categories-in-menu-update .update-message .ahcim-notice-msg + p{ display:none;}
 			#automatically-hierarchic-categories-in-menu-update ul{ list-style:disc; margin-left:30px;}
 			.ahcim-notice-msg{ padding-left:30px; margin-top:10px;}
 			</style>
