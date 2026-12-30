@@ -54,7 +54,6 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 
 			// Hook to display the Lite Extension admin notice.
 			add_action( 'admin_notices', array( $this, 'aau_ahcm_display_lite_extension_notice' ) );
-
 			// Hook to handle the dismissal of the Lite Extension admin notice.
 			add_action( 'wp_ajax_aau_ahcm_dismiss_lite_notice', array( $this, 'aau_ahcm_dismiss_lite_notice' ) );
 
@@ -153,19 +152,35 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 				wp_die();
 			}
 
+			// Verify the user can manage nav menu items.
+			if ( ! current_user_can( 'edit_theme_options' ) ) {
+				wp_die();
+			}
+
 			// Get the menu item. We need this unfiltered, so using FILTER_UNSAFE_RAW.
 			// phpcs:ignore WordPressVIPMinimum.Security.PHPFilterFunctions.RestrictedFilter
 			$item = filter_input( INPUT_POST, 'menu-item', FILTER_UNSAFE_RAW, FILTER_REQUIRE_ARRAY );
 
-			if ( ! is_array( $item ) ) {
+			if (
+				! is_array( $item ) ||
+				! isset( $item['menu-item-object-id'], $item['menu-item-description'] ) ||
+				! is_scalar( $item['menu-item-object-id'] ) ||
+				! is_scalar( $item['menu-item-description'] )
+			) {
+				wp_die();
+			}
+
+			$object_id = absint( $item['menu-item-object-id'] );
+
+			if ( 0 === $object_id ) {
 				wp_die();
 			}
 
 			// Save the description in a transient. This is what we'll use in setup_item().
-			set_transient( 'aau_ahcm_description_hack_' . $item['menu-item-object-id'], $item['menu-item-description'] );
+			set_transient( 'aau_ahcm_description_hack_' . $object_id, $item['menu-item-description'] );
 
 			// Increment the object id, so it can be used by JS.
-			$object_id = $this->new_object_id( $item['menu-item-object-id'] );
+			$object_id = $this->new_object_id( $object_id );
 
 			echo esc_js( $object_id );
 
@@ -223,6 +238,7 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 				'aau_ahcm' !== $menu_item_data['menu-item-type'] &&
 				! empty( $menu_item_data['menu-item-object-id'] )
 				) {
+					$_object = null;
 					switch ( $menu_item_data['menu-item-type'] ) {
 						case 'post_type':
 							$_object = get_post( $menu_item_data['menu-item-object-id'] );
@@ -233,11 +249,13 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 							break;
 					}
 
-					$_menu_items = array_map( 'wp_setup_nav_menu_item', array( $_object ) );
-					$_menu_item  = reset( $_menu_items );
+					if ( $_object && ! is_wp_error( $_object ) ) {
+						$_menu_item = wp_setup_nav_menu_item( $_object );
 
-					// Restore the missing menu item properties.
-					$menu_item_data['menu-item-description'] = $_menu_item->description;
+						if ( $_menu_item ) {
+							$menu_item_data['menu-item-description'] = $_menu_item->description;
+						}
+					}
 				}
 
 				$menu_items_data[] = $menu_item_data;
@@ -301,7 +319,7 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 		}
 
 		public function plugin_meta_links($links, $file){
-			if ( $file == AUTO_H_CATEGORY_MENU_BASENAME ) {
+			if ( $file === AUTO_H_CATEGORY_MENU_BASENAME ) {
 				$support_link = '<a target="_blank" href="' . esc_url( $this->get_utm_link( AUTO_H_CATEGORY_MENU_SUPPORT_LINK . '#comments', 'plugins-list', 'ahcim', 'support-link' ) ) . '">' . __( 'Support', 'automatically-hierarchic-categories-in-menu' ) . '</a>';
 				$rate_link = '<a target="_blank" href="https://wordpress.org/support/plugin/automatically-hierarchic-categories-in-menu/reviews/?filter=5#new-post">' . __('Rate','automatically-hierarchic-categories-in-menu').' &#9733;&#9733;&#9733;&#9733;&#9733;' . '</a>';
 				$donate_link = '<a target="_blank" href="https://buymeacoffee.com/atakanau">&#10084; ' . __('Donate','automatically-hierarchic-categories-in-menu').'</a>';
@@ -376,13 +394,13 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu_Admin' ) && class_exists( 'Auto_Hie
 
 				<p class="field-description description description-wide add-edit-menu-action">
 					<span class="description">
-						• <?php esc_html_e( 'Type your shortcode with parameters, e.g.', 'automatically-hierarchic-categories-in-menu' ); ?>
+						&bull; <?php esc_html_e( 'Type your shortcode with parameters, e.g.', 'automatically-hierarchic-categories-in-menu' ); ?>
 						<br>
 						<code>[autocategorymenu hide_empty="0"]</code>
 						<br>
-<?php $taxonomies = get_taxonomies(); 
+<?php $taxonomies = get_taxonomies();
 if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
-						• <?php esc_html_e( 'List of taxonomy registered in database: ', 'automatically-hierarchic-categories-in-menu' ); ?>
+						&bull; <?php esc_html_e( 'List of taxonomy registered in database: ', 'automatically-hierarchic-categories-in-menu' ); ?>
 	<div id="taxonomy-list" class="taxonomylistdiv">
 	<ul id="taxonomy-list-tabs" class="add-menu-item-tabs">
 		<li>
@@ -413,11 +431,11 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 		</p>
 		</small>
 	</div><!-- /.tabs-panel -->
-	<div id="tabs-panel-taxonomy-list-hide" class="tabs-panel-active tabs-panel-taxonomy-list-hide" role="region" aria-label="<?php esc_html_e('Hide','automatically-hierarchic-categories-in-menu');?>" tabindex="0">
+	<div id="tabs-panel-taxonomy-list-hide" class="tabs-panel-active tabs-panel-taxonomy-list-hide" role="region" aria-label="<?php esc_attr_e('Hide','automatically-hierarchic-categories-in-menu');?>" tabindex="0">
 	</div><!-- /.tabs-panel -->
 </div>
 <?php endif; ?>
-						
+
 						<a href="<?php echo esc_url( $this->get_utm_link( AUTO_H_CATEGORY_MENU_SUPPORT_LINK, 'nav-menus', 'ahcim', 'read-more-link' ) ); ?>"><?php esc_html_e( 'Read more on blog', 'automatically-hierarchic-categories-in-menu' ); ?></a>
 <?php if ( !$this->pro ) $this->get_box_qrcode(); ?>
 					</span>
@@ -429,7 +447,7 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 						<span class="spinner"></span>
 					</span>
 				</p>
-				
+
 <?php if ( $this->pro ): ?>
 <?php  $this->get_box_qrcode() ?>
 <?php endif; ?>
@@ -462,7 +480,7 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 			if ( ! function_exists( 'is_plugin_active' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
-			
+
 			if ( is_plugin_active( 'automatically-hierarchic-categories-lite/automatically-hierarchic-categories-lite.php' ) ||
 				is_plugin_active( 'auto-hierarchic-category-menu-pro/auto-hierarchic-category-menu-pro.php' )
 			) {
@@ -516,8 +534,8 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 			?>
 			<div class="notice notice-error">
 				<p>
-					<?php _e('This plugin is not compatible with your WordPress version, please update the plugin:', 'plugin-name'); ?>
-					<b>"<?php _e($plugin_name, 'plugin-name'); ?>"</b>
+					<?php esc_html_e('This plugin is not compatible with your WordPress version, please update the plugin:', 'automatically-hierarchic-categories-in-menu'); ?>
+					<b>"<?php echo esc_html( $plugin_name ); ?>"</b>
 				</p>
 			</div>
 			<?php
@@ -554,7 +572,7 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 			);
 			return add_query_arg( $query_args, $base_url );
 		}
-		public function get_box_qrcode() {?><br/>
+		public function get_box_qrcode(){?><br/>
 <!-- If you like the plugin, please make a donation, no cracking! -->
 <a target="_blank" href="https://buymeacoffee.com/atakanau">
 <img src="<?php echo esc_url( plugin_dir_url(__FILE__) . 'img/bmc_qr.svg' ); ?>" alt="buymeacoffee donate qr" style="width: 100%;">
@@ -566,4 +584,3 @@ if ( ! empty($taxonomies) ) : sort($taxonomies) ?>
 	}
 
 }
-

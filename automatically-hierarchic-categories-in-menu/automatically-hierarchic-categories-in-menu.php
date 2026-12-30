@@ -3,7 +3,7 @@
  * Plugin Name: Automatically Hierarchic Categories in Menu
  * Plugin URI: https://atakanau.blogspot.com/2021/01/automatic-category-menu-wp-plugin.html
  * Description: Allows you to automatically add hierarchic categories in WordPress Navigation Menus.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Requires at least: 5.0.2
  * Requires PHP: 5.6
  * Author: Atakan Au
@@ -58,19 +58,13 @@ if ( ! defined( 'AUTO_H_CATEGORY_MENU_RES' ) ) {
 	 *
 	 * @since 1.0
 	 */
-	define( 'AUTO_H_CATEGORY_MENU_RES', "2.1.0" );
+	define( 'AUTO_H_CATEGORY_MENU_RES', "2.1.1" );
 }
 if ( ! defined( 'AUTO_H_CATEGORY_MENU_SUPPORT_LINK' ) ) {
 	/**
 	 * @since 1.0
 	 */
 	define( 'AUTO_H_CATEGORY_MENU_SUPPORT_LINK', 'https://atakanau.blogspot.com/2021/01/automatic-category-menu-wp-plugin.html' );
-}
-if ( ! defined( 'AUTO_H_CATEGORY_MENU_INFO_LINK' ) ) {
-	/**
-	 * @since 2.0.3
-	 */
-	define( 'AUTO_H_CATEGORY_MENU_INFO_LINK', 'https://atakanau.wordpress.com/2023/09/26/automatically-hierarchic-categories-in-menu/' );
 }
 /**
  * The core plugin class

@@ -2,8 +2,8 @@
 Contributors: atakanau
 Author link: https://en.programs.com.tr
 Tags: category menu, menu, navigation, woocommerce category, woocommerce menu
-Tested up to: 7.1
-Stable tag: 2.1.0
+Tested up to: 7.2
+Stable tag: 2.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0-standalone.html
 Donate link: https://buymeacoffee.com/atakanau
@@ -58,17 +58,16 @@ https://www.youtube.com/watch?v=kcRMB2sS1tk
 
 == Changelog ==
 
-= Version 2.1.0 =
-* Added: Automatic detection and integration with the Lite Extension.
-* Moved: WooCommerce Product Category support to the Lite Extension
-* Updated: Admin notices and taxonomy information
+= Version 2.1.1 =
+* Security: Prevented shortcodes in visitor-supplied URLs (such as comment author URLs) from executing on the front end.
+* Security: Added an extra capability check to the menu description save handler.
 
 For the changelog of earlier versions, please refer to [changelog section on blog](https://atakanau.blogspot.com/2021/01/automatic-category-menu-wp-plugin.html?utm_source=wordpress.org&utm_medium=readme&utm_campaign=ahcim-plugin&utm_content=changelog-link#toc_ahcim-changelog).
 
 == Upgrade Notice ==
 
-= 2.1.0 =
-* Info: Install the Lite Extension for full compatibility with upcoming features. Optional but suggested.
+= 2.1.1 =
+* Warning: Important security update; updating is recommended.
 * Info: If you like the plugin, please make a donation.
 
 == Support ==

@@ -77,10 +77,7 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu' ) ) {
 			// Making it work with Max Mega Menu Plugin.
 			add_filter( 'megamenu_walker_nav_menu_start_el', array( $this, 'start_el' ), 20, 2 );
 
-			// filter the output when shortcode is saved using custom links, for legacy support.
-			add_filter( 'clean_url', array( $this, 'display_shortcode' ), 1, 3 );
-
-			// filter the menu item before display in admin and in frontend.
+			// Only run shortcodes on menu items handled by the walker, not on arbitrary esc_url() calls.
 			add_filter( 'wp_setup_nav_menu_item', array( $this, 'setup_item' ), 10, 1 );
 
 		}
@@ -128,19 +125,12 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu' ) ) {
 			// if it isn't our custom object.
 			if ( 'aau_ahcm' !== $item->object ) {
 
-				// check the legacy hack.
+				// Process only legacy FULL HTML OUTPUT menu items.
 				if ( isset( $item->post_title ) && 'FULL HTML OUTPUT' === $item->post_title ) {
-
-					// then just process as we used to.
 					$item_output = do_shortcode( $item->url );
-				} else {
-					$item_output = do_shortcode( $item_output );
 				}
 
-				// if it is our object.
 			} elseif ( isset( $item->description ) ) {
-				// just process it.
-
 				$shortcode = (string) $item->description;
 				$needle = "[autocategorymenu ";
 				$pos = strpos($shortcode, $needle);
@@ -153,24 +143,6 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu' ) ) {
 			}
 
 			return $item_output;
-		}
-
-		/**
-		 * Allows shortcode to be processed and displayed.
-		 *
-		 * @since 1.0
-		 *
-		 * @param string $url       The processed URL for displaying/saving.
-		 * @param string $orig_url  The URL that was submitted, retrieved.
-		 * @param string $context   Whether saving or displaying.
-		 *
-		 * @return string Output string after shortcode has been executed.
-		 */
-		public function display_shortcode( $url, $orig_url, $context ) {
-			if ( 'display' === $context && $this->has_shortcode( $orig_url ) ) {
-				return do_shortcode( $orig_url );
-			}
-			return $url;
 		}
 
 		/**
@@ -229,7 +201,7 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu' ) ) {
 					// ,'other'		=> true			// 
 				);
 			$pl = count($default_params);
-			
+
 			// Status Detection
 			$is_pro = ( is_object($this->pro) || class_exists( 'Auto_Hierarchic_Category_Menu_Pro' ) );
 			$is_lite = class_exists( 'Auto_Hierarchic_Category_Menu_Lite' );
@@ -590,7 +562,7 @@ if ( ! class_exists( 'Auto_Hie_Category_Menu' ) ) {
 			$host = wp_parse_url(
 				(isset($_SERVER['HTTP_HOST']) ? sanitize_text_field( wp_unslash($_SERVER['HTTP_HOST']) ) : ''),
 				PHP_URL_HOST
-			);			
+			);
 			preg_match("/[a-z0-9\-]{1,63}\.[a-z\.]{2,6}$/", $host, $_domain_tld);
 			return isset($_domain_tld[0])?$_domain_tld[0]:($_SERVER['HTTP_HOST']=='localhost'?'localhost':null);
 		}
